@@ -1,0 +1,8 @@
+{
+  "name": "stage-assemble",
+  "version": "2.0.0",
+  "description": "Stage Assemble met docenten- en leerlingaccounts",
+  "private": true,
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

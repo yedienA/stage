@@ -1,0 +1,16 @@
+{"id":1,"ts":"2026-12-07T09:13:02.214Z","uid":null,"user":"systeem","tid":null,"target":null,"action":"user_create","detail":"Eerste admin-account aangemaakt","ip":""}
+{"id":2,"ts":"2026-12-07T09:13:48.709Z","uid":"585ab8e3-eab4-45c8-9eb9-660d9aa32814","user":"admin","tid":null,"target":null,"action":"login","detail":"","ip":"127.0.0.1"}
+{"id":3,"ts":"2026-12-07T09:14:15.196Z","uid":"585ab8e3-eab4-45c8-9eb9-660d9aa32814","user":"admin","tid":null,"target":null,"action":"password_change","detail":"","ip":"127.0.0.1"}
+{"id":4,"ts":"2026-12-07T09:14:43.585Z","uid":"585ab8e3-eab4-45c8-9eb9-660d9aa32814","user":"admin","tid":"585ab8e3-eab4-45c8-9eb9-660d9aa32814","target":"admin","action":"admin_view","detail":"Gegevens bekeken","ip":"127.0.0.1"}
+{"id":5,"ts":"2026-12-07T09:18:27.781Z","uid":"585ab8e3-eab4-45c8-9eb9-660d9aa32814","user":"admin","tid":"9442e3c7-8dd2-441f-9846-f7117e40b482","target":"mohamed","action":"user_create","detail":"Docent: mohamed","ip":"127.0.0.1"}
+{"id":6,"ts":"2026-12-07T09:19:24.954Z","uid":"585ab8e3-eab4-45c8-9eb9-660d9aa32814","user":"admin","tid":null,"target":null,"action":"logout","detail":"","ip":"127.0.0.1"}
+{"id":7,"ts":"2026-12-07T09:19:44.314Z","uid":"9442e3c7-8dd2-441f-9846-f7117e40b482","user":"mohamed","tid":null,"target":null,"action":"login","detail":"","ip":"127.0.0.1"}
+{"id":8,"ts":"2026-12-07T09:20:15.850Z","uid":"9442e3c7-8dd2-441f-9846-f7117e40b482","user":"mohamed","tid":null,"target":null,"action":"password_change","detail":"","ip":"127.0.0.1"}
+{"id":9,"ts":"2026-12-07T09:21:00.337Z","uid":"9442e3c7-8dd2-441f-9846-f7117e40b482","user":"mohamed","tid":"5bc2ae30-09fe-4c7e-a4c3-366d201f87bd","target":"ibo","action":"user_create","detail":"Leerling: ibrahim","ip":"127.0.0.1"}
+{"id":10,"ts":"2026-12-07T09:21:25.083Z","uid":"9442e3c7-8dd2-441f-9846-f7117e40b482","user":"mohamed","tid":null,"target":null,"action":"logout","detail":"","ip":"127.0.0.1"}
+{"id":11,"ts":"2026-12-07T09:21:51.563Z","uid":"5bc2ae30-09fe-4c7e-a4c3-366d201f87bd","user":"ibo","tid":null,"target":null,"action":"login","detail":"","ip":"127.0.0.1"}
+{"id":12,"ts":"2026-12-07T09:22:29.852Z","uid":"5bc2ae30-09fe-4c7e-a4c3-366d201f87bd","user":"ibo","tid":null,"target":null,"action":"password_change","detail":"","ip":"127.0.0.1"}
+{"id":13,"ts":"2026-12-07T09:25:01.919Z","uid":"5bc2ae30-09fe-4c7e-a4c3-366d201f87bd","user":"ibo","tid":null,"target":null,"action":"app_add","detail":"roc – developer (denhaag)","ip":"127.0.0.1"}
+{"id":14,"ts":"2026-12-07T09:25:18.091Z","uid":"5bc2ae30-09fe-4c7e-a4c3-366d201f87bd","user":"ibo","tid":null,"target":null,"action":"logout","detail":"","ip":"127.0.0.1"}
+{"id":15,"ts":"2026-12-07T09:25:22.511Z","uid":"9442e3c7-8dd2-441f-9846-f7117e40b482","user":"mohamed","tid":null,"target":null,"action":"login","detail":"","ip":"127.0.0.1"}
+{"id":16,"ts":"2026-12-07T09:25:37.259Z","uid":"9442e3c7-8dd2-441f-9846-f7117e40b482","user":"mohamed","tid":"5bc2ae30-09fe-4c7e-a4c3-366d201f87bd","target":"ibo","action":"admin_view","detail":"Gegevens bekeken","ip":"127.0.0.1"}

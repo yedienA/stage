@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inloggen – Stage Assemble</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap narrow">
+<header>
+  <div class="logo">
+    <div class="logo-mark">S</div>
+    <div><h1>Stage Assemble!</h1><p>Log in om verder te gaan</p></div>
+  </div>
+</header>
+
+<section class="panel card" id="loginCard">
+  <h2>Inloggen</h2>
+  <form id="loginForm" novalidate>
+    <div class="fg"><label for="username">Gebruikersnaam</label><input class="fc" id="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+    <div class="fg"><label for="password">Wachtwoord</label><input class="fc" type="password" id="password" autocomplete="current-password" required></div>
+    <div class="err" id="loginErr" role="alert"></div>
+    <button class="btn" type="submit" id="loginBtn">Inloggen</button>
+  </form>
+  <p class="sub" style="margin-top:12px">Wachtwoord vergeten? Vraag je docent om een nieuw tijdelijk wachtwoord.</p>
+</section>
+
+<section class="panel card" id="pwCard" hidden>
+  <h2>Kies een nieuw wachtwoord</h2>
+  <p class="sub" style="margin-bottom:12px">Je gebruikt een tijdelijk wachtwoord. Kies nu een eigen wachtwoord van minimaal 8 tekens.</p>
+  <form id="pwForm" novalidate>
+    <div class="fg"><label for="pwCur">Tijdelijk wachtwoord</label><input class="fc" type="password" id="pwCur" autocomplete="current-password"></div>
+    <div class="fg"><label for="pwNew">Nieuw wachtwoord</label><input class="fc" type="password" id="pwNew" autocomplete="new-password"></div>
+    <div class="fg"><label for="pwNew2">Nieuw wachtwoord nogmaals</label><input class="fc" type="password" id="pwNew2" autocomplete="new-password"></div>
+    <div class="err" id="pwErr" role="alert"></div>
+    <button class="btn" type="submit">Opslaan en doorgaan</button>
+  </form>
+</section>
+<p class="sub" style="text-align:center;margin-top:8px">Je docent kan zien welke sollicitaties je bijhoudt en wanneer je inlogt of iets wijzigt.</p>
+</div>
+<script src="js/account.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Docentenpaneel – Stage Assemble</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">
+    <div class="logo-mark">S</div>
+    <div><h1>Docentenpaneel</h1><p id="who">Stage Assemble</p></div>
+  </div>
+  <div class="head-actions">
+    <button class="chip" id="themeBtn">Licht/Donker</button>
+    <button class="chip" id="pwBtn">Mijn wachtwoord</button>
+    <button class="chip" id="logoutBtn">Uitloggen</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs" aria-label="Onderdelen">
+  <button class="fbtn on" data-tab="users" type="button">Accounts</button>
+  <button class="fbtn" data-tab="logs" type="button">Logboek</button>
+  <button class="fbtn" data-tab="new" type="button">Nieuw account</button>
+</nav>
+
+<div class="stats" id="sum"></div>
+<main id="view"></main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="js/account.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

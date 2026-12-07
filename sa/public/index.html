@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stage Assemble – Alles unlocked</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">
+    <div class="logo-mark">S</div>
+    <div>
+      <h1>Stage Assemble!</h1>
+      <p id="hdrSub">Software Developer · CREBO 25998 · jouw missie: een stageplek</p>
+    </div>
+  </div>
+  <div class="head-actions">
+    <button class="chip" id="cfgBtn">Opleiding</button>
+    <button class="chip" id="exportCsv">CSV export</button>
+    <button class="chip" id="exportJson">Back-up</button>
+    <button class="chip" id="importBtn">Herstel</button>
+    <button class="chip" id="themeBtn">Licht/Donker</button>
+    <span class="chip who" id="whoami"></span>
+    <a class="chip" id="adminLink" href="admin.html" hidden>Docentenpaneel</a>
+    <button class="chip" id="pwBtn">Wachtwoord</button>
+    <button class="chip" id="logoutBtn">Uitloggen</button>
+    <input type="file" id="importFile" accept=".json" hidden>
+  </div>
+</header>
+
+<div class="tipcard" id="tip" aria-live="polite"></div>
+<div id="agenda"></div>
+<section class="panel game" id="game" aria-label="Hero-voortgang"></section>
+
+<div class="stats" id="stats"></div>
+
+<div class="goal">
+  <strong>Doel:</strong>
+  <span>solliciteer bij <input type="number" id="goalInput" min="1" max="200" value="20" aria-label="Doel aantal sollicitaties"> bedrijven</span>
+  <div class="bar" role="progressbar" aria-label="Voortgang doel"><div class="fill" id="goalFill"></div></div>
+  <span id="goalText" class="num" style="font-size:1.5rem"></span>
+</div>
+
+<section class="panel card" id="map" style="margin-bottom:26px">
+  <h2>Stagekaart</h2>
+  <p class="sub" id="mapStat" style="margin-bottom:12px"></p>
+  <div class="mapbox">
+    <div><svg id="mapSvg" viewBox="0 0 350 405" role="group" aria-label="Kaart van Nederland"></svg></div>
+    <div id="mapSide"></div>
+  </div>
+</section>
+
+<section class="panel card info" style="margin-bottom:26px">
+  <details>
+    <summary>Hoe wordt een bedrijf een erkend leerbedrijf?</summary>
+    <p>Een bedrijf mag mbo-studenten alleen als stagiair opleiden als SBB (Samenwerkingsorganisatie Beroepsonderwijs Bedrijfsleven) het heeft erkend. De erkenning geldt voor een of meer opleidingen, voor jou dus <span data-cfg="name">Software Developer</span> (<span data-cfg="crebo">25998</span>), en is 4 jaar geldig.</p>
+    <ol>
+      <li><b>Kijk eerst of het bedrijf al erkend is.</b> Zoek het bedrijf op Stagemarkt.nl onder Leerbedrijven. Staat opleidingscode <span data-cfg="crebo">25998</span> erbij, dan kun je gewoon solliciteren.</li>
+      <li><b>Erkend voor een andere opleiding?</b> Dan kan het bedrijf de erkenning laten uitbreiden naar <span data-cfg="name">Software Developer</span>. Dat hoeft niet helemaal opnieuw.</li>
+      <li><b>Nog niet erkend: erkenning aanvragen.</b> Het bedrijf vraagt de erkenning aan bij SBB via s-bb.nl. Ook je school, of jijzelf, kan het bedrijf voordragen, zolang het bedrijf daarmee instemt. Vaak loopt dat via je stagebegeleider.</li>
+      <li><b>SBB beoordeelt het bedrijf.</b> Een SBB-adviseur bespreekt de aanvraag met het bedrijf, telefonisch of via video, soms met een bezoek. Ze kijken of er een geschikte werkplek is met passende werkzaamheden voor de opleiding en een vakkundige praktijkopleider die jou begeleidt. Volgens de regeling hoort het besluit binnen 20 werkdagen te komen.</li>
+      <li><b>Erkenning.</b> Bij goedkeuring komt het bedrijf in het register en kun je het op Stagemarkt vinden. Na 4 jaar wordt het bedrijf opnieuw beoordeeld.</li>
+    </ol>
+    <div class="tipbox"><b>Let op:</b> SBB adviseert om pas stage af te spreken als de erkenning officieel is afgegeven. Wacht dus met je stageovereenkomst tot je school of SBB bevestigt dat het bedrijf erkend is. Regels en doorlooptijden kunnen veranderen, kijk daarom voor de actuele stand op s-bb.nl.</div>
+    <div class="lnks">
+      <a class="btn lnk" href="https://www.s-bb.nl/bedrijven/wat-is-een-leerbedrijf/" target="_blank" rel="noopener noreferrer">SBB: wat is een leerbedrijf?</a>
+      <a class="btn lnk alt" href="https://www.s-bb.nl" target="_blank" rel="noopener noreferrer">s-bb.nl</a>
+    </div>
+  </details>
+</section>
+
+<div class="main">
+  <section class="panel card">
+    <h2 id="formTitle">Nieuwe missie toevoegen</h2>
+    <form id="form" novalidate>
+      <div class="fg"><label for="company">Bedrijfsnaam *</label>
+        <input class="fc" id="company" placeholder="Bijv. ABN AMRO, Randstad of een lokaal softwarebedrijf" required>
+        <div class="err" id="companyErr"></div></div>
+      <div class="fg"><label for="position">Functie / stageplek *</label>
+        <input class="fc" id="position" placeholder="Bijv. Junior Software Developer, Frontend stage" required>
+        <div class="err" id="positionErr"></div></div>
+      <div class="row2">
+        <div class="fg"><label for="location">Locatie</label><input class="fc" id="location" placeholder="Den Haag, Remote…"></div>
+        <div class="fg"><label for="dateApplied">Datum gesolliciteerd</label><input type="date" class="fc" id="dateApplied" required></div>
+      </div>
+      <div class="row2">
+        <div class="fg"><label for="status">Status</label>
+          <select class="fc" id="status">
+            <option value="solicited">Gesolliciteerd</option>
+            <option value="interview">Interview afgesproken</option>
+            <option value="offer">Stageplek aangeboden</option>
+            <option value="rejected">Afgewezen</option>
+          </select></div>
+        <div class="fg"><label for="priority">Prioriteit</label>
+          <select class="fc" id="priority">
+            <option value="1">★ Normaal</option>
+            <option value="2">★★ Hoog</option>
+            <option value="3">★★★ Droombedrijf</option>
+          </select></div>
+      </div>
+      <div class="row2">
+        <div class="fg"><label for="contact">Contactpersoon</label><input class="fc" id="contact" placeholder="Naam / e-mail"></div>
+        <div class="fg"><label for="followup">Opvolgen op</label><input type="date" class="fc" id="followup"></div>
+      </div>
+      <div class="fg"><label for="interviewAt">Gesprek op (datum en tijd)</label><input type="datetime-local" class="fc" id="interviewAt"></div>
+      <div class="fg"><label for="link">Link naar vacature</label><input type="url" class="fc" id="link" placeholder="https://…"></div>
+      <div class="fg"><label for="notes">Notities</label><textarea class="fc" id="notes" rows="3" placeholder="Wat is er besproken? Wat moet je nog doen?"></textarea></div>
+      <button class="btn" type="submit" id="submitBtn">Sollicitatie toevoegen</button>
+      <button class="btn ghost" type="button" id="cancelEdit" hidden>Annuleer bewerken</button>
+    </form>
+  </section>
+
+  <section class="panel card">
+    <h2>Overzicht sollicitaties</h2>
+    <div class="tools">
+      <input class="fc" id="search" placeholder="Zoek op bedrijf, functie, plaats…" aria-label="Zoeken">
+      <select class="fc" id="sort" style="max-width:190px" aria-label="Sorteren">
+        <option value="new">Nieuwste eerst</option>
+        <option value="old">Oudste eerst</option>
+        <option value="prio">Prioriteit</option>
+        <option value="name">Bedrijf A–Z</option>
+      </select>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div id="list"></div>
+  </section>
+</div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="pop" id="pop" aria-live="polite"></div>
+<div class="lvlup" id="cfgBox" hidden><div class="mailp"><h2>Jouw opleiding</h2>
+  <p class="sub">Vul alleen je crebo-code in. De opleiding en het zoekwoord worden dan vanzelf ingevuld, en Stagemarkt, Google Maps, Google-vacatures, tips en mails passen zich aan. Je kunt beide velden ook zelf aanpassen.</p>
+  <div class="fg"><label for="cfgCrebo">Crebo-code *</label><input class="fc" id="cfgCrebo" inputmode="numeric" maxlength="6" placeholder="Bijv. 25998"></div>
+  <div class="row2"><div class="fg"><label for="cfgName">Opleiding (automatisch)</label><input class="fc" id="cfgName" maxlength="60" placeholder="Wordt ingevuld"></div>
+  <div class="fg"><label for="cfgTerm">Zoekwoord bedrijven (automatisch)</label><input class="fc" id="cfgTerm" maxlength="40" placeholder="Wordt ingevuld"></div></div>
+  <div class="row2">
+    
+    
+  </div>
+  <div class="err" id="cfgErr"></div>
+  <div class="row2"><button class="btn" id="cfgSave" type="button">Opslaan</button><button class="btn ghost" id="cfgCancel" type="button" style="margin-top:0">Annuleer</button></div>
+  <button class="sm" id="cfgReset" type="button">Terug naar Software Developer (25998)</button>
+</div></div>
+<div class="lvlup" id="mailBox" hidden><div class="mailp"><h2>Sollicitatiemail</h2><textarea id="mailText" class="fc" rows="13"></textarea><div class="row2"><button class="btn" id="mailCopy" type="button">Kopieer</button><button class="btn ghost" id="mailClose" type="button" style="margin-top:0">Sluit</button></div></div></div>
+<div class="lvlup" id="lvlup" hidden><div class="burst"><h2>Level up!</h2><p id="lvlText"></p><p style="font-weight:500;margin-top:10px">Klik om door te gaan</p></div></div>
+
+<script src="js/account.js"></script>
+<script src="js/app.js"></script>
+<script src="js/game.js"></script>
+<script src="js/extra.js"></script>
+<script src="js/map.js"></script>
+<script src="js/tips.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/backup.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
