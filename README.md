@@ -2,6 +2,12 @@
 # Stage Assemble met docenten en leerlingen
 
 ## Starten
+Starten
+
+Pak de zip uit en draai node server.js.
+Open http://localhost:3000.
+Bij de eerste start maakt de server een docentaccount admin met een willekeurig wachtwoord (zie de terminal). Je moet dat bij de eerste login wijzigen.
+
 Je hebt alleen Node.js 18 of nieuwer nodig (geen `npm install`).
 
     node server.js
