@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chat – Stage Assemble</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">
+    <div class="logo-mark">S</div>
+    <div><h1>Chat</h1><p id="who">Stage Assemble</p></div>
+  </div>
+  <div class="head-actions">
+    <button class="chip" id="themeBtn">Licht/Donker</button>
+    <button class="chip" id="pwBtn">Wachtwoord</button>
+    <button class="chip" id="logoutBtn">Uitloggen</button>
+  </div>
+</header>
+<nav class="mainnav" id="nav" aria-label="Hoofdmenu"></nav>
+
+<div class="chatwrap" id="chatwrap">
+  <aside class="panel card chatlist" id="chatlist">
+    <h2>Gesprekken</h2>
+    <label for="newConv" class="sub">Nieuw gesprek met</label>
+    <select class="fc" id="newConv"><option value="">Kies iemand…</option></select>
+    <div id="convs" style="margin-top:12px"></div>
+  </aside>
+  <section class="panel card chatmain" id="chatmain">
+    <div class="chathead"><button class="sm" type="button" id="backList">← Gesprekken</button><div id="chatTitle" class="phead"></div></div>
+    <div class="msgs" id="msgs" role="log" aria-live="polite"><p class="empty">Kies links een gesprek of begin een nieuw gesprek.</p></div>
+    <p class="sub" id="chatNote"></p>
+    <form class="composer" id="composer" hidden>
+      <div id="pending" class="sub" hidden></div>
+      <textarea class="fc" id="msgText" rows="2" maxlength="2000" placeholder="Typ een bericht… (Enter = versturen, Shift+Enter = nieuwe regel)" aria-label="Bericht"></textarea>
+      <div class="row2"><label class="btn lnk alt filebtn">📷 Foto<input type="file" id="msgFile" accept="image/*" hidden></label><button class="btn" type="submit">Versturen</button></div>
+    </form>
+  </section>
+</div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="js/shared/account.js"></script>
+<script src="js/shared/nav.js"></script>
+<script src="js/chat/chat.js"></script>
+</body>
+</html>

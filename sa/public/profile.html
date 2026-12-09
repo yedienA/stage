@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Profiel – Stage Assemble</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">
+    <div class="logo-mark">S</div>
+    <div><h1>Profiel</h1><p id="who">Stage Assemble</p></div>
+  </div>
+  <div class="head-actions">
+    <button class="chip" id="themeBtn">Licht/Donker</button>
+    <button class="chip" id="pwBtn">Wachtwoord</button>
+    <button class="chip" id="logoutBtn">Uitloggen</button>
+  </div>
+</header>
+<nav class="mainnav" id="nav" aria-label="Hoofdmenu"></nav>
+<nav class="tabs" id="ptabs" aria-label="Onderdelen"></nav>
+<main id="pview"></main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="js/shared/account.js"></script>
+<script src="js/shared/nav.js"></script>
+<script src="js/profile/profile.js"></script>
+</body>
+</html>

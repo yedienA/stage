@@ -17,22 +17,32 @@
   </div>
   <div class="head-actions">
     <button class="chip" id="themeBtn">Licht/Donker</button>
+    <button class="chip" id="skinBtn">Stijl</button>
     <button class="chip" id="pwBtn">Mijn wachtwoord</button>
     <button class="chip" id="logoutBtn">Uitloggen</button>
   </div>
 </header>
 
+<nav class="mainnav" id="nav" aria-label="Hoofdmenu"></nav>
 <nav class="tabs" id="tabs" aria-label="Onderdelen">
   <button class="fbtn on" data-tab="users" type="button">Accounts</button>
+  <button class="fbtn" data-tab="classes" type="button">Klassen</button>
   <button class="fbtn" data-tab="logs" type="button">Logboek</button>
   <button class="fbtn" data-tab="new" type="button">Nieuw account</button>
 </nav>
 
 <div class="stats" id="sum"></div>
+<div class="classbar" id="classbar" aria-label="Klassen"></div>
 <main id="view"></main>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<script src="js/account.js"></script>
-<script src="js/admin.js"></script>
+<script src="js/shared/account.js"></script>
+<script src="js/shared/nav.js"></script>
+<script src="js/admin/core.js"></script>
+<script src="js/admin/users.js"></script>
+<script src="js/admin/classes.js"></script>
+<script src="js/admin/logs.js"></script>
+<script src="js/admin/create.js"></script>
+<script src="js/admin/main.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-# Stage Assemble met docenten en leerlingen
+# Stage Assemble met klassen, profielen en chat
 
 ## Starten
 Je hebt alleen Node.js 18 of nieuwer nodig (geen `npm install`).
@@ -6,45 +6,57 @@ Je hebt alleen Node.js 18 of nieuwer nodig (geen `npm install`).
     node server.js
 
 Open daarna http://localhost:3000
+Bij de allereerste start (nog geen docentaccount) toont de terminal het tijdelijke wachtwoord van `admin`.
+Zelf kiezen: `ADMIN_PASSWORD=iets-sterks node server.js` (Windows: eerst `set ADMIN_PASSWORD=...`).
+Stoppen: Ctrl+C. Start altijd vanuit deze map, anders gebruik je een andere (lege) `data`-map.
 
-Bij de eerste start maakt de server een docentaccount `admin` met een willekeurig wachtwoord
-(zie de terminal). Je moet dat bij de eerste login wijzigen.
-Zelf een startwachtwoord kiezen: `ADMIN_PASSWORD=iets-sterks node server.js`
+## Mappenstructuur
+    server.js              startpunt
+    server/                de server, per onderwerp
+      app.js               server starten en verzoeken verdelen
+      config.js store.js   instellingen, opslag en logboek
+      http.js router.js    HTTP-hulpjes en routes
+      auth.js users.js     wachtwoorden, sessies, accounts
+      profiles.js files.js profielen, bestanden (foto's, cv)
+      routes/              auth, data, admin (accounts/klassen/logboek), profile, chat, files
+    public/                wat de browser ziet
+      index.html           leerlingdashboard      js/dashboard/
+      profile.html         profiel, cv delen      js/profile/
+      chat.html            chat                   js/chat/
+      admin.html           docentenpaneel         js/admin/
+      login.html           inloggen               js/login/
+      js/shared/           gedeeld: account.js, nav.js
+      css/style.css
+    data/                  wordt aangemaakt: db.json, chat.json, logbook.jsonl, uploads/
 
-## Wat kan wat
-Leerling (rol "Leerling"): inloggen, eigen sollicitaties en spel bijhouden, wachtwoord wijzigen.
-Docent (rol "Docent/admin"): alles van de leerlingen *bekijken* (alleen lezen), accounts aanmaken
-(los of een hele klas tegelijk), wachtwoord resetten, uitschakelen, verwijderen, en het logboek
-doorzoeken en exporteren.
+## Wat kan wie
+Leerling: inloggen, sollicitaties en spel bijhouden, interesses kiezen (bij de eerste keer),
+profiel met avatar/notitie/interesses/links/foto's (privé of openbaar), chatten, cv uploaden
+en delen met zelfgekozen mensen.
+Docent: accounts en klassen beheren, leerlingen in een klas zetten, per leerling sollicitaties
+en status bekijken (alleen lezen), logboek doorzoeken en exporteren, docentenchat, chatten met
+leerlingen en docenten.
 
-## Logboek
-Wordt automatisch bijgehouden: inloggen, mislukte logins, uitloggen, wachtwoordwijzigingen,
-sollicitaties toevoegen/wijzigen/verwijderen, statuswijzigingen, checklist, exports,
-en alle acties van docenten (ook wanneer een docent de gegevens van een leerling bekijkt).
-Wachtwoorden komen nooit in het logboek. Er worden maximaal 100.000 regels bewaard.
+## Handig voor docenten
+- Elke naam (accounts, klassen, logboek, chat, cv-lijst) is klikbaar en opent het profiel van die persoon, met klas, laatste login en sollicitatie-overzicht.
+- In het docentenpaneel staan knoppen met al je klassen; klik op een klas om te zien wie erin zit.
+- Linksboven kun je wisselen tussen de stijl Marvel en Normaal (rustig). Leerlingen kiezen hun thema op hun dashboard; Normaal is er altijd.
+
+## Privacy-keuzes (bewust zo gebouwd)
+- Profiel: standaard privé. Privé = alleen de eigenaar en docenten. Openbaar = alle ingelogde gebruikers.
+- Privéberichten (en hun foto's) zijn alleen leesbaar voor de twee deelnemers, ook niet voor docenten.
+  Berichten worden niet in het logboek gezet. Wil je als school toezicht, dan moet dat bewust worden toegevoegd.
+- Cv: docenten zien een cv alleen als de leerling het met ze deelt.
+- Het logboek bevat inloggen, wijzigingen aan sollicitaties, profiel/cv/klas-acties en docentacties, nooit wachtwoorden of chatinhoud.
+- Profielfoto: zichtbaar voor wie het profiel mag zien (privé = jij en docenten); anderen zien je avatar.
+- Foto's worden in de browser verkleind (dat haalt ook locatiegegevens uit de foto). Alleen jpg/png/webp/gif; cv alleen pdf.
 
 ## Instellingen (omgevingsvariabelen)
-- PORT (standaard 3000), HOST (standaard 0.0.0.0)
-- DATA_DIR: map voor de gegevens (standaard ./data)
-- ADMIN_PASSWORD: startwachtwoord van het eerste docentaccount
-- COOKIE_SECURE=1: forceer Secure-cookies (zet dit aan achter HTTPS)
-- TRUST_PROXY=1: gebruik X-Forwarded-For voor het IP-adres (alleen achter een eigen proxy)
+PORT, HOST, DATA_DIR, ADMIN_PASSWORD, COOKIE_SECURE=1 (achter HTTPS), TRUST_PROXY=1 (achter eigen proxy).
 
 ## Back-up
-Alles staat in de map `data/` (`db.json` en `logbook.jsonl`). Kopieer die map regelmatig.
-
-## Beveiliging in het kort
-Wachtwoorden worden met scrypt gehasht, sessies lopen via een HttpOnly-cookie (8 uur),
-na 5 mislukte pogingen volgt 15 minuten wachttijd, tijdelijke wachtwoorden moeten bij de
-eerste login worden vervangen. Gebruik voor echt gebruik HTTPS (bijv. via een reverse proxy
-of een hostingdienst), anders reizen wachtwoorden onversleuteld over het netwerk.
-
-## Privacy
-Je legt gegevens en gedrag van leerlingen vast. Vertel leerlingen dat docenten hun
-sollicitaties en het logboek kunnen zien (dat staat ook op de loginpagina) en check de
-regels van je school (AVG, bewaartermijn) voordat je het breed inzet.
+Kopieer de map `data/` regelmatig. Gebruik buiten je eigen laptop HTTPS.
 
 ## Alles unlocked
-In `public/js/game.js` staat `const UNLOCK_ALL=true;`. Daardoor start iedereen op level 7 met alle
-badges. Zet op `false` als leerlingen XP en levels zelf moeten verdienen (de XP in het
-docentenpaneel zegt dan weer iets).
+In `public/js/dashboard/game.js`: `const UNLOCK_ALL=false;` (standaard). Leerlingen verdienen XP, levels, badges en thema's zelf.
+Zet op `true` om alles vrij te spelen (testen). Gaat het weer naar `false`, dan wordt de spelvoortgang bij het volgende inloggen teruggezet naar wat de leerling echt verdiend heeft.
