@@ -1,11 +1,14 @@
 'use strict';
 /* Chat: docentenkanaal en privéberichten. Privéberichten zijn alleen zichtbaar voor de twee deelnemers. */
-const { db, chat, saveChat } = require('../store');
+const { db, save, chat, saveChat, log } = require('../store');
 const { str } = require('../http');
 const U = require('../users');
 const P = require('../profiles');
 const F = require('../files');
 const { MAX_CHAT } = require('../config');
+const blocks = () => db.blocks || (db.blocks = {});
+const iBlocked = (me, other) => (blocks()[me] || []).includes(other);
+const blockedEither = (a, b) => iBlocked(a, b) || iBlocked(b, a);
 
 const dmKey = (a, b) => 'dm:' + [a, b].sort().join(':');
 const sent = new Map(); // eenvoudige rem tegen spam
@@ -54,12 +57,14 @@ module.exports = r => {
     let ms = chat.messages.filter(m => m.conv === t.key && m.id > after);
     if (!after) ms = ms.slice(-100);
     markRead(c.me.id, t.key);
-    c.json(200, { messages: ms.map(m => out(m, c.me)), other: t.other ? { id: t.other.id, name: t.other.name, role: t.other.role, avatar: P.avatarOf(t.other.id, c.me) } : null });
+    c.json(200, { blockedByMe: !!t.other && iBlocked(c.me.id, t.other.id), canSend: !t.other || !blockedEither(c.me.id, t.other.id), messages: ms.map(m => out(m, c.me)), other: t.other ? { id: t.other.id, name: t.other.name, role: t.other.role, avatar: P.avatarOf(t.other.id, c.me) } : null });
   });
 
   r.add('POST', '/api/chat/messages', c => {
     const t = resolve(c.me, String(c.body.conv || '')); if (!t) return c.json(404, { error: 'Gesprek niet gevonden.' });
     if (t.other && t.other.disabled) return c.json(400, { error: 'Deze gebruiker is niet meer actief.' });
+    if (t.other && iBlocked(c.me.id, t.other.id)) return c.json(403, { error: 'Je hebt deze persoon geblokkeerd. Deblokkeer eerst om weer te kunnen chatten.' });
+    if (t.other && iBlocked(t.other.id, c.me.id)) return c.json(403, { error: 'Je kunt deze persoon geen berichten sturen.' });
     const text = str(c.body.text, 2000), fid = c.body.file ? String(c.body.file) : null;
     if (!text && !fid) return c.json(400, { error: 'Typ een bericht of voeg een foto toe.' });
     if (tooFast(c.me.id)) return c.json(429, { error: 'Rustig aan: je stuurt te veel berichten tegelijk.' });
@@ -81,6 +86,23 @@ module.exports = r => {
     if (!m || m.from !== c.me.id) return c.json(404, { error: 'Bericht niet gevonden.' });
     if (m.file) F.delFile(m.file);
     m.del = true; m.text = ''; delete m.file; saveChat();
+    c.json(200, { ok: true });
+  });
+
+  /* Blokkeren: een geblokkeerde persoon kan je geen berichten meer sturen (jij hem ook niet, tot je deblokkeert). */
+  r.add('GET', '/api/blocks', c => {
+    c.json(200, { blocked: (blocks()[c.me.id] || []).map(U.findById).filter(Boolean).map(u => ({ id: u.id, name: u.name, role: u.role, avatar: P.avatarOf(u.id, c.me) })) });
+  });
+  r.add('POST', '/api/blocks', c => {
+    const u = U.findById(String(c.body.userId || ''));
+    if (!u || u.id === c.me.id) return c.json(400, { error: 'Je kunt deze persoon niet blokkeren.' });
+    const l = blocks()[c.me.id] || (blocks()[c.me.id] = []);
+    if (!l.includes(u.id)) { l.push(u.id); save(); log('user_block', Object.assign({ target: u }, c.lc)); }
+    c.json(200, { ok: true });
+  });
+  r.add('DELETE', '/api/blocks/:id', c => {
+    const l = blocks()[c.me.id] || [], u = U.findById(c.params.id);
+    if (l.includes(c.params.id)) { blocks()[c.me.id] = l.filter(x => x !== c.params.id); save(); log('user_unblock', Object.assign({ target: u || { id: c.params.id, username: '(verwijderd)' } }, c.lc)); }
     c.json(200, { ok: true });
   });
 };

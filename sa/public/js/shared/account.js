@@ -51,10 +51,10 @@ const Acct=(()=>{
   /* ----- hulpjes voor alle pagina's ----- */
   const $=id=>document.getElementById(id);
   function toast(m){const t=$('toast');if(!t){alert(m);return}t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600)}
-  const avatarHtml=(a,size)=>{
+  const avatarHtml=(a,size,cls)=>{
     a=a||{emoji:'🦸',color:'#ec1d24'};const s=size||40;
-    if(a.photo)return `<img class="avatar photo" src="/api/files/${esc(a.photo)}" alt="" style="--s:${s}px">`;
-    return `<span class="avatar" style="background:${esc(a.color)};--s:${s}px" aria-hidden="true">${esc(a.emoji)}</span>`;
+    if(a.photo)return `<img class="avatar photo ${cls||''}" src="/api/files/${esc(a.photo)}" alt="" style="--s:${s}px">`;
+    return `<span class="avatar ${cls||''}" style="background:${esc(a.color)};--s:${s}px" aria-hidden="true">${esc(a.emoji)}</span>`;
   };
   // Klikbare naam die naar het profiel van die persoon gaat
   const profileLink=(id,name,cls)=>id?`<a class="plink ${cls||''}" href="profile.html?id=${encodeURIComponent(id)}">${esc(name)}</a>`:esc(name);
@@ -85,15 +85,33 @@ const Acct=(()=>{
     if(file.size>3e6)throw new Error('Het cv is te groot (maximaal 3 MB).');
     return {name:file.name,data:await b64(file)};
   }
+  // Voettekst met privacy- en gebruiksregels, en een 'ga naar de inhoud'-link voor toetsenbordgebruikers
+  function decorate(){
+    if(!document.querySelector('.skip')){
+      const t=document.querySelector('main,#view,#pview,#stats,.chatwrap,#loginCard,.legal');
+      if(t){t.id=t.id||'main-content';t.setAttribute('tabindex','-1');
+        const s=document.createElement('a');s.className='skip';s.href='#'+t.id;s.textContent='Ga naar de inhoud';document.body.prepend(s)}
+    }
+    if(!document.querySelector('.sitefooter')){
+      const f=document.createElement('footer');f.className='sitefooter';
+      f.innerHTML='<a href="privacy.html">Privacyverklaring</a> · <a href="voorwaarden.html">Gebruiksregels</a> · Stage Assemble';
+      const sc=document.querySelector('body > script');sc?document.body.insertBefore(f,sc):document.body.appendChild(f);
+    }
+  }
+  decorate();
   function wireHeader(){
     const t=$('themeBtn');if(t)t.onclick=()=>{const v=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=v;try{localStorage.setItem('stage_theme',v)}catch(e){}};
     const p=$('pwBtn');if(p)p.onclick=pwDialog;
     const l=$('logoutBtn');if(l)l.onclick=logout;
     const k=$('skinBtn');
-    if(k){
-      const upd=()=>{k.textContent='Stijl: '+(document.documentElement.dataset.skin==='normal'?'Normaal':'Marvel')};upd();
-      k.onclick=()=>{const n=document.documentElement.dataset.skin==='normal'?'default':'normal';applySkin(n);try{localStorage.setItem('stage_skin',n)}catch(e){}upd()};
-    }
+    if(k)api('GET','/api/settings').then(st=>{
+      const themes=st.themes,name=()=>(themes.find(t=>t.id===(document.documentElement.dataset.skin||st.defaultSkin))||themes[0]).name;
+      const upd=()=>{k.textContent='Thema: '+name()};upd();
+      k.onclick=()=>{
+        const cur=themes.findIndex(t=>t.id===(document.documentElement.dataset.skin||st.defaultSkin)),n=themes[(cur+1)%themes.length];
+        applySkin(n.id);try{localStorage.setItem('stage_skin',n.id)}catch(e){}upd();
+      };
+    }).catch(()=>{k.hidden=true});
   }
   return {esc,fmtDT,ago,api,logout,pwDialog,toast,avatarHtml,profileLink,applySkin,linkify,prepImage,prepAvatar,prepPdf,wireHeader};
 })();

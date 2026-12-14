@@ -1,7 +1,7 @@
 // Start de app (moet als laatste geladen worden): eerst inloggen controleren, dan de gegevens ophalen.
 (async function boot(){
-  let me;
-  try{me=(await Acct.api('GET','/api/me')).user}catch(e){return}
+  let me,site;
+  try{site=await Acct.api('GET','/api/me');me=site.user}catch(e){return}
   if(me.mustChange){location.href='login.html';return}
   $('whoami').textContent=me.name||me.username;
   if(me.role==='admin')$('adminLink').hidden=false;
@@ -28,5 +28,9 @@
       }
     }catch(e){}
   }
+  try{
+    const [cfgG,st]=await Promise.all([fetch('/js/shared/gameconfig.json').then(r=>r.json()),Acct.api('GET','/api/settings')]);
+    initGame(cfgG,st.themes,site.defaultSkin||st.defaultSkin);
+  }catch(e){toast('Spelinstellingen laden mislukt. Ververs de pagina.');return}
   loadCfg();applyCfg();load();loadGame();resetForm();renderAll();newTip();
 })();

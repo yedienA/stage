@@ -4,9 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stage Assemble – Alles unlocked</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="/api/theme.css">
 </head>
 <body>
 <div class="wrap">
@@ -47,10 +46,11 @@
 </div>
 
 <section class="panel card" id="map" style="margin-bottom:26px">
-  <h2>Stagekaart</h2>
+  <h2>Stagekaart: waar zoek je een stage?</h2>
   <p class="sub" id="mapStat" style="margin-bottom:12px"></p>
   <div class="mapbox">
-    <div><svg id="mapSvg" viewBox="0 0 350 405" role="group" aria-label="Kaart van Nederland"></svg></div>
+    <div><svg id="mapSvg" viewBox="0 0 350 405" role="group" aria-label="Kaart van Nederland met steden"></svg>
+      <div class="maplegend" aria-hidden="true"><span><i class="ld has"></i> Hier heb je gesolliciteerd (aantal)</span><span><i class="ld"></i> Nog niet gesolliciteerd</span><span><i class="ld sel"></i> Gekozen stad</span></div></div>
     <div id="mapSide"></div>
   </div>
 </section>

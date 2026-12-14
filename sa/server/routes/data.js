@@ -36,6 +36,7 @@ function cleanGame(g) {
   if (ev.q && typeof ev.q === 'object') Object.keys(ev.q).slice(0, 20).forEach(k => { if (ev.q[k]) o.ev.q[str(k, 20)] = 1; });
   if (g.wkDone) o.wkDone = str(g.wkDone, 10);
   if (g.v) o.v = +g.v === 2 ? 2 : 1;
+  if (g.chosen) o.chosen = 1;
   return o;
 }
 function cleanCfg(c) {

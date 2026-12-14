@@ -4,16 +4,18 @@ const { db, save, log } = require('../store');
 const { str } = require('../http');
 const U = require('../users');
 const P = require('../profiles');
+const G = require('../game');
 
 const view = (u, p, viewer) => ({
   id: u.id, name: u.name, role: u.role, className: U.pub(u).className, avatar: P.avatarOf(u.id, viewer),
-  interests: p.interests, note: p.note, links: p.links, photos: p.photos, visibility: p.visibility
+  interests: p.interests, note: p.note, links: p.links, photos: p.photos, visibility: p.visibility,
+  level: G.userLevel(u.id), levelName: G.levelName(G.userLevel(u.id)), frame: G.userLevel(u.id) >= G.cfg.frameLevel
 });
 
 module.exports = r => {
   r.add('GET', '/api/profile', c => {
     const p = P.getProfile(c.me.id);
-    c.json(200, { profile: view(c.me, p, c.me), onboarded: p.onboarded, options: { interests: P.INTERESTS, avatars: P.AVATARS, colors: P.COLORS } });
+    c.json(200, { profile: view(c.me, p, c.me), onboarded: p.onboarded, options: { interests: P.INTERESTS, avatars: G.cfg.avatars, colors: G.cfg.avatarColors, level: G.userLevel(c.me.id) } });
   });
 
   r.add('PUT', '/api/profile', c => {
@@ -22,7 +24,10 @@ module.exports = r => {
       const list = Array.isArray(b.interests) ? [...new Set(b.interests.filter(i => P.INTERESTS.includes(i)))] : [];
       if (JSON.stringify(list) !== JSON.stringify(old.interests)) changed.push('interesses'); p.interests = list;
     }
+    const lvl = G.userLevel(c.me.id);
     if (b.avatar && P.AVATARS.includes(b.avatar.emoji) && P.COLORS.includes(b.avatar.color)) {
+      const changedAv = b.avatar.emoji !== old.avatar.emoji || b.avatar.color !== old.avatar.color;
+      if (changedAv && (P.avatarMin(b.avatar.emoji) > lvl || P.colorMin(b.avatar.color) > lvl)) return c.json(403, { error: 'Deze avatar of kleur speel je vrij op een hoger level.' });
       if (b.avatar.emoji !== old.avatar.emoji || b.avatar.color !== old.avatar.color) changed.push('avatar'); p.avatar = { emoji: b.avatar.emoji, color: b.avatar.color };
     }
     if (b.note !== undefined) { p.note = str(b.note, 500); if (p.note !== old.note) changed.push('notitie'); }

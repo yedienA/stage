@@ -3,9 +3,12 @@ const { db } = require('./store');
 const { str } = require('./http');
 
 const INTERESTS = ['Gamen', 'Fiction', 'Normaal', 'Sports', 'IT'];
-const AVATARS = ['🦸', '🦹', '🕷️', '🛡️', '⚡', '🐺', '🦊', '🐼', '🤖', '👾', '🎮', '🚀', '🦅', '🐉', '🧠', '💻'];
-const COLORS = ['#ec1d24', '#f5c518', '#2f6fed', '#4cb944', '#6a3fd0', '#e87d1e', '#14a3a3', '#8a8f9e'];
-const defaults = () => ({ interests: [], onboarded: false, avatar: { emoji: AVATARS[0], color: COLORS[0] }, note: '', links: [], photos: [], avatarPhoto: null, visibility: 'private' });
+const { cfg } = require('./game');
+const AVATARS = cfg.avatars.map(a => a.e);
+const COLORS = cfg.avatarColors.map(a => a.c);
+const avatarMin = e => (cfg.avatars.find(a => a.e === e) || { min: 99 }).min;
+const colorMin = c => (cfg.avatarColors.find(a => a.c === c) || { min: 99 }).min;
+const defaults = () => ({ interests: [], onboarded: false, avatar: { emoji: cfg.avatars[0].e, color: cfg.avatarColors[0].c }, note: '', links: [], photos: [], avatarPhoto: null, visibility: 'private' });
 const getProfile = uid => Object.assign(defaults(), db.profiles[uid] || {});
 /* Avatar zoals deze kijker hem mag zien: de profielfoto alleen als de kijker het profiel mag zien. */
 function avatarOf(uid, viewer) {
@@ -30,4 +33,4 @@ function canView(viewer, ownerId) {
   if (viewer.id === ownerId || viewer.role === 'admin') return true;
   const p = db.profiles[ownerId]; return !!p && p.visibility === 'public';
 }
-module.exports = { INTERESTS, AVATARS, COLORS, defaults, getProfile, avatarOf, cleanLinks, canView };
+module.exports = { avatarMin, colorMin, INTERESTS, AVATARS, COLORS, defaults, getProfile, avatarOf, cleanLinks, canView };

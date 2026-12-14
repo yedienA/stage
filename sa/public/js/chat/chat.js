@@ -1,6 +1,6 @@
 // Chat: docentenkanaal en privéberichten. Nieuwe berichten worden elke paar seconden opgehaald.
 const $=id=>document.getElementById(id), E=Acct.esc;
-let me=null, convs=[], contacts=[], cur=null, curMeta=null, lastSig='', pendingFile=null;
+let blockState={on:false,uid:null,name:''}, me=null, convs=[], contacts=[], cur=null, curMeta=null, lastSig='', pendingFile=null;
 const fail=e=>Acct.toast(e.message||'Er ging iets mis');
 const hm=iso=>new Date(iso).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
 const day=iso=>new Date(iso).toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'});
@@ -31,7 +31,11 @@ async function poll(force){
     curMeta=r.other;
     $('chatTitle').innerHTML=r.other?`${Acct.avatarHtml(r.other.avatar,40)}<div><b>${Acct.profileLink(r.other.id,r.other.name)}</b><div class="sub">${r.other.role==='admin'?'Docent':'Leerling'} · <a class="plink" href="profile.html?id=${encodeURIComponent(r.other.id)}">profiel bekijken</a></div></div>`:'<div><b>Docentenchat</b><div class="sub">Alleen zichtbaar voor docenten</div></div>';
     $('chatNote').textContent=r.other?'Dit gesprek is privé: alleen jij en '+r.other.name+' kunnen het lezen.':'';
-    const sig=JSON.stringify(r.messages.map(m=>[m.id,m.del]));
+    blockState={on:r.blockedByMe,uid:r.other?r.other.id:null,name:r.other?r.other.name:''};
+    const bb=$('blockBtn');bb.hidden=!r.other;bb.textContent=r.blockedByMe?'✅ Deblokkeer':'🚫 Blokkeer';
+    $('composer').hidden=!r.canSend;
+    if(!r.canSend)$('chatNote').textContent=r.blockedByMe?'Je hebt deze persoon geblokkeerd. Deblokkeer om weer te kunnen chatten.':'Je kunt deze persoon geen berichten sturen.';
+    const sig=JSON.stringify([r.canSend,r.blockedByMe,r.messages.map(m=>[m.id,m.del])]);
     if(sig===lastSig)return;lastSig=sig;
     const box=$('msgs'),near=box.scrollHeight-box.scrollTop-box.clientHeight<80||force;
     let prevDay='';
@@ -45,6 +49,13 @@ async function poll(force){
 }
 $('convs').addEventListener('click',e=>{const b=e.target.closest('[data-conv]');if(b)openConv(b.dataset.conv)});
 $('newConv').addEventListener('change',e=>{if(e.target.value){openConv(e.target.value);e.target.value=''}});
+$('blockBtn').onclick=async()=>{
+  try{
+    if(blockState.on){await Acct.api('DELETE','/api/blocks/'+blockState.uid);Acct.toast('Blokkade opgeheven')}
+    else{if(!confirm('Weet je zeker dat je '+blockState.name+' wilt blokkeren? Jullie kunnen elkaar dan geen berichten meer sturen.'))return;await Acct.api('POST','/api/blocks',{userId:blockState.uid});Acct.toast('Geblokkeerd')}
+    lastSig='';poll(true);
+  }catch(x){fail(x)}
+};
 $('backList').onclick=()=>document.body.classList.remove('inchat');
 $('msgs').addEventListener('click',async e=>{
   const b=e.target.closest('[data-delmsg]');if(!b||!confirm('Dit bericht verwijderen?'))return;

@@ -1,0 +1,35 @@
+{
+  "levels": [[0,"Rekruut"],[100,"Sidekick"],[250,"Agent"],[500,"Held"],[900,"Avenger"],[1400,"Super Hero"],[2100,"Kampioen"],[3000,"Legende"],[4200,"Mythisch"],[6000,"Onsterfelijk"]],
+  "unlocks": [
+    [2,"Dagelijkse missies","Extra punten, elke dag nieuw, plus een weekmissie"],
+    [3,"Hulk-thema","Groen kleurenthema"],
+    [4,"Avatar-pack 1","8 extra avatars voor je profiel"],
+    [5,"Panther-thema","Paars kleurenthema, plus 4 extra avatarkleuren"],
+    [6,"Captain-thema","Blauw kleurenthema"],
+    [7,"Avatar-pack 2","8 extra avatars voor je profiel"],
+    [8,"Legende-thema","Goud thema en een gouden rand om je avatar"],
+    [9,"Avatar-pack 3","8 extra avatars voor je profiel"],
+    [10,"Neon-thema","Neon thema en de titel Onsterfelijk"]
+  ],
+  "skins": [
+    {"id":"default","name":"Avengers","min":1,"red":"#ec1d24","gold":"#f5c518"},
+    {"id":"normal","name":"Normaal","min":1,"red":"#2f6fed","gold":"#8ab4ff"},
+    {"id":"hulk","name":"Hulk","min":3,"red":"#3fa535","gold":"#d7ff6a"},
+    {"id":"panther","name":"Panther","min":5,"red":"#6a3fd0","gold":"#c9a7ff"},
+    {"id":"captain","name":"Captain","min":6,"red":"#2f6fed","gold":"#f4f4f6"},
+    {"id":"gold","name":"Legende","min":8,"red":"#c99a00","gold":"#ffe27a"},
+    {"id":"neon","name":"Neon","min":10,"red":"#d10fa8","gold":"#39f5e0"}
+  ],
+  "avatars": [
+    {"e":"🦸","min":1},{"e":"🦹","min":1},{"e":"🕷️","min":1},{"e":"🛡️","min":1},{"e":"⚡","min":1},{"e":"🐺","min":1},{"e":"🦊","min":1},{"e":"🐼","min":1},
+    {"e":"🤖","min":1},{"e":"👾","min":1},{"e":"🎮","min":1},{"e":"🚀","min":1},{"e":"🦅","min":1},{"e":"🐉","min":1},{"e":"🧠","min":1},{"e":"💻","min":1},
+    {"e":"🦄","min":4},{"e":"🐯","min":4},{"e":"🦁","min":4},{"e":"🐙","min":4},{"e":"🦖","min":4},{"e":"🛸","min":4},{"e":"🔥","min":4},{"e":"💎","min":4},
+    {"e":"🏆","min":7},{"e":"🎯","min":7},{"e":"🧙","min":7},{"e":"🥷","min":7},{"e":"🦇","min":7},{"e":"⚔️","min":7},{"e":"🪐","min":7},{"e":"🧿","min":7},
+    {"e":"👑","min":9},{"e":"🌟","min":9},{"e":"🌈","min":9},{"e":"☄️","min":9},{"e":"🧬","min":9},{"e":"🔮","min":9},{"e":"🦾","min":9},{"e":"🛰️","min":9}
+  ],
+  "avatarColors": [
+    {"c":"#ec1d24","min":1},{"c":"#f5c518","min":1},{"c":"#2f6fed","min":1},{"c":"#4cb944","min":1},{"c":"#6a3fd0","min":1},{"c":"#e87d1e","min":1},{"c":"#14a3a3","min":1},{"c":"#8a8f9e","min":1},
+    {"c":"#ff4fa3","min":5},{"c":"#00c2ff","min":5},{"c":"#a3e635","min":5},{"c":"#111827","min":5}
+  ],
+  "frameLevel": 8
+}

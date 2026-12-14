@@ -29,7 +29,10 @@ module.exports = r => {
     log('login', { uid: u.id, user: u.username, ip });
     c.json(200, { user: pub(u) }, { 'Set-Cookie': `sid=${tok}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_MS / 1000}${isSecure(c.req) ? '; Secure' : ''}` });
   });
-  r.add('GET', '/api/me', { allowMustChange: true }, c => c.json(200, { user: pub(c.me), skin: ((db.data[c.me.id] || {}).game || {}).skin || null }));
+  r.add('GET', '/api/me', { allowMustChange: true }, c => {
+    const g = (db.data[c.me.id] || {}).game || {}, S = require('../settings'), s = S.settings();
+    c.json(200, { user: pub(c.me), skin: g.chosen && S.skinAllowed(g.skin) ? g.skin : null, defaultSkin: S.skinAllowed(s.defaultSkin) ? s.defaultSkin : 'default' });
+  });
   r.add('POST', '/api/logout', { allowMustChange: true }, c => {
     delete db.sessions[c.sess.key]; save(); log('logout', c.lc);
     c.json(200, { ok: true }, { 'Set-Cookie': 'sid=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0' });

@@ -18,7 +18,7 @@ function renderUsers(){
       <td>${u.role==='admin'?'<span class="sub">–</span>':`<select class="fc mini" data-setclass="${E(u.id)}" aria-label="Klas van ${E(u.name)}">${classOptions(u.classId,'Geen klas')}</select>`}</td>
       <td title="${E(Acct.fmtDT(u.lastLogin))}">${E(Acct.ago(u.lastLogin))}</td><td title="${E(Acct.fmtDT(u.lastActivity))}">${E(Acct.ago(u.lastActivity))}</td>
       <td>${u.logins}</td><td>${u.apps}</td><td>${u.interview}</td><td>${u.offer}</td>
-      <td class="acts"><button class="sm pri" data-view="${E(u.id)}">📋 Gegevens</button><a class="sm" href="profile.html?id=${E(u.id)}">👤 Profiel</a><button class="sm" data-reset="${E(u.id)}">🔑 Reset ww</button><button class="sm" data-toggle="${E(u.id)}">${u.disabled?'✅ Activeer':'⏸ Uitschakelen'}</button><button class="sm del" data-del="${E(u.id)}">🗑 Verwijder</button></td></tr>`).join('')||'<tr><td colspan="10" class="empty">Geen accounts gevonden.</td></tr>'}
+      <td class="acts"><button class="sm pri" data-view="${E(u.id)}">📋 Gegevens</button><a class="sm" href="profile.html?id=${E(u.id)}">👤 Profiel</a><button class="sm" data-role="${E(u.id)}">${u.role==='admin'?'⬇ Maak leerling':'⭐ Maak docent'}</button><button class="sm" data-reset="${E(u.id)}">🔑 Reset ww</button><button class="sm" data-toggle="${E(u.id)}">${u.disabled?'✅ Activeer':'⏸ Uitschakelen'}</button><button class="sm del" data-del="${E(u.id)}">🗑 Verwijder</button></td></tr>`).join('')||'<tr><td colspan="10" class="empty">Geen accounts gevonden.</td></tr>'}
     </tbody></table></div></section>`;
   $('uq').oninput=e=>{uQuery=e.target.value;const p=e.target.selectionStart;renderUsers();const n=$('uq');n.focus();n.setSelectionRange(p,p)};
   $('ur').onchange=e=>{uRole=e.target.value;renderUsers()};
@@ -41,6 +41,11 @@ $('view').addEventListener('click',async e=>{
       const r=await Acct.api('POST','/api/admin/users/'+u.id+'/reset',{});
       secretDialog('Nieuw wachtwoord','Geef dit wachtwoord aan de gebruiker. Het wordt maar één keer getoond; bij de eerste login kiest de gebruiker een eigen wachtwoord.',[[u.name,u.username,r.password]]);
     }
+    else if(b=g('data-role')){
+      const u=S.users.find(x=>x.id===b.dataset.role),toAdmin=u.role!=='admin';
+      if(!confirm(toAdmin?u.name+' wordt docent (admin): kan alle leerlingen, klassen, thema’s en het logboek beheren. Doorgaan?':u.name+' wordt weer leerling. Doorgaan?'))return;
+      await Acct.api('PATCH','/api/admin/users/'+u.id,{role:toAdmin?'admin':'user'});toast(toAdmin?'Docentrechten gegeven':'Docentrechten ingetrokken');await render();
+    }
     else if(b=g('data-toggle')){
       const u=S.users.find(x=>x.id===b.dataset.toggle);
       await Acct.api('PATCH','/api/admin/users/'+u.id,{disabled:!u.disabled});toast(u.disabled?'Account geactiveerd':'Account uitgeschakeld');await render();
@@ -59,7 +64,7 @@ async function renderDetail(){
   const d=await Acct.api('GET','/api/admin/users/'+S.detailId),u=d.user,pr=d.profile;
   const max=Math.max(1,...d.daily.map(x=>x.n));
   const bars=d.daily.map(x=>`<div class="bar" title="${E(nlDate(x.d))}: ${x.n} wijziging${x.n===1?'':'en'}"><i style="height:${Math.round(x.n/max*100)}%"></i></div>`).join('');
-  const cards=[['Sollicitaties',u.apps,'var(--red)'],['Wachten',u.solicited,'var(--s-solicited)'],['Gesprek',u.interview,'var(--s-interview)'],['Aanbod',u.offer,'var(--s-offer)'],['Afgewezen',u.rejected,'var(--s-rejected)'],['Level',u.level+' · '+LEVELNAMES[u.level-1],'var(--gold)']];
+  const cards=[['Sollicitaties',u.apps,'var(--red)'],['Wachten',u.solicited,'var(--s-solicited)'],['Gesprek',u.interview,'var(--s-interview)'],['Aanbod',u.offer,'var(--s-offer)'],['Afgewezen',u.rejected,'var(--s-rejected)'],['Level',u.level+' · '+u.levelName,'var(--gold)']];
   const chkL={cv:'CV',brief:'Brief',port:'Portfolio',mail:'Opvolgmail'};
   $('view').innerHTML=`<button class="sm" data-back="1" type="button" style="margin-bottom:14px">← Terug</button>
     <section class="panel card" style="margin-bottom:26px"><div class="phead">${Acct.avatarHtml(pr.avatar,64)}<div><h2 style="margin:0">${E(u.name)} <small class="sub">(${E(u.username)})</small></h2><div class="acts" style="margin-top:6px"><a class="sm" href="profile.html?id=${E(u.id)}">👤 Profiel</a><a class="sm" href="chat.html?with=${E(u.id)}">💬 Bericht</a></div>

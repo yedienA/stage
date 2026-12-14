@@ -23,7 +23,7 @@ function jsonStore(name, defaults) {
 }
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { stores.forEach(s => s.pending() && s.saveNow()); process.exit(0); });
 
-const dbStore = jsonStore('db.json', { users: [], data: {}, sessions: {}, classes: [], profiles: {}, cv: {}, files: {} });
+const dbStore = jsonStore('db.json', { users: [], data: {}, sessions: {}, classes: [], profiles: {}, cv: {}, files: {}, blocks: {}, settings: {} });
 const chatStore = jsonStore('chat.json', { seq: 0, messages: [], reads: {} });
 const db = dbStore.data, chat = chatStore.data;
 
@@ -43,4 +43,11 @@ function log(action, o = {}) {
   fs.appendFile(LOG_FILE, JSON.stringify(e) + '\n', () => {});
 }
 
-module.exports = { db, save: dbStore.save, chat, saveChat: chatStore.save, logs, log };
+/* Bewaartermijnen: oude logregels en berichten worden verwijderd. */
+function pruneLogs(days) {
+  if (!(days > 0)) return 0;
+  const lim = new Date(Date.now() - days * 864e5).toISOString(), keep = logs.filter(e => e.ts >= lim), n = logs.length - keep.length;
+  if (n) { logs.splice(0, logs.length, ...keep); fs.writeFileSync(LOG_FILE, logs.map(l => JSON.stringify(l)).join('\n') + (logs.length ? '\n' : '')); }
+  return n;
+}
+module.exports = { pruneLogs, db, save: dbStore.save, chat, saveChat: chatStore.save, logs, log };

@@ -7,8 +7,8 @@ const U = require('../users');
 const { getProfile } = require('../profiles');
 const F = require('../files');
 
-const LEVELS = [0, 50, 120, 250, 450, 700, 1000];
-const levelOf = xp => LEVELS.reduce((l, x, i) => xp >= x ? i + 1 : l, 1);
+const G = require('../game');
+const levelOf = G.levelOf;
 const ACTIVITY = new Set(['app_add', 'app_edit', 'app_delete', 'app_status', 'app_checklist', 'app_import']);
 
 function logStats() {
@@ -34,7 +34,7 @@ function userRow(u, ls) {
     classId: p.classId, className: p.className,
     createdAt: u.createdAt, lastLogin: u.lastLogin, lastSeen: u.lastSeen, lastActivity: st.lastAct,
     logins: st.logins, act7: st.act7, act30: st.act30, apps: apps.length,
-    solicited: c('solicited'), interview: c('interview'), offer: c('offer'), rejected: c('rejected'), xp, level: levelOf(xp)
+    solicited: c('solicited'), interview: c('interview'), offer: c('offer'), rejected: c('rejected'), xp, level: levelOf(xp), levelName: G.levelName(levelOf(xp))
   };
 }
 function filterLogs(q) {

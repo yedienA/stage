@@ -1,7 +1,7 @@
 // Profielpagina: mijn profiel, andere profielen, mijn cv (delen) en cv's die met mij gedeeld zijn.
 const $=id=>document.getElementById(id), E=Acct.esc;
 let me=null, tab='mine', opts=null;
-const TABS={user:[['mine','Mijn profiel'],['people','Leerlingen en docenten'],['cv','Mijn cv'],['shared','Met mij gedeeld']],admin:[['mine','Mijn profiel'],['people','Profielen'],['shared','Cv’s gedeeld met mij']]};
+const TABS={user:[['mine','Mijn profiel'],['people','Leerlingen en docenten'],['cv','Mijn cv'],['shared','Met mij gedeeld'],['blocked','Geblokkeerd'],['privacy','Privacy']],admin:[['mine','Mijn profiel'],['people','Profielen'],['shared','Cv’s gedeeld met mij'],['blocked','Geblokkeerd'],['privacy','Privacy']]};
 const fail=e=>Acct.toast(e.message||'Er ging iets mis');
 const tags=l=>(l||[]).map(i=>`<span class="tag">${E(i)}</span>`).join(' ')||'<span class="sub">Geen interesses gekozen</span>';
 const roleName=r=>r==='admin'?'Docent':'Leerling';
@@ -11,7 +11,7 @@ function renderTabs(){
   $('ptabs').innerHTML=TABS[me.role].map(t=>`<button type="button" class="fbtn ${tab===t[0]?'on':''}" data-tab="${t[0]}">${t[1]}</button>`).join('');
 }
 $('ptabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
-async function render(){try{({mine:renderMine,people:renderPeople,cv:renderCv,shared:renderShared})[tab]()}catch(e){fail(e)}}
+async function render(){try{({mine:renderMine,people:renderPeople,cv:renderCv,shared:renderShared,blocked:renderBlocked,privacy:renderPrivacy})[tab]()}catch(e){fail(e)}}
 
 /* ----- mijn profiel ----- */
 let draft=null;
@@ -22,12 +22,12 @@ async function renderMine(){
 function paintMine(){
   const p=draft;
   $('pview').innerHTML=`<div class="main"><section class="panel card"><h2>Mijn profiel</h2>
-    <div class="phead">${Acct.avatarHtml(p.avatar,72)}<div><b style="font-size:1.2rem">${E(me.name)}</b><div class="sub">${roleName(me.role)}${me.className?' · klas '+E(me.className):''}</div></div></div>
+    <div class="phead">${Acct.avatarHtml(p.avatar,72,p.frame?'gold':'')}<div><b style="font-size:1.2rem">${E(me.name)}</b><div class="sub">${roleName(me.role)}${me.className?' · klas '+E(me.className):''}</div>${me.role==='user'?`<span class="tag">Level ${p.level} · ${E(p.levelName)}</span>`:''}</div></div>
     <div class="fg"><label>Profielfoto</label>
       <div class="phead">${Acct.avatarHtml(p.avatar,72)}<div class="acts"><label class="sm pri filebtn">📷 Foto uploaden<input type="file" id="pavatar" accept="image/*" hidden></label>${p.avatar.photo?'<button type="button" class="sm del" data-delavatar="1">🗑 Foto verwijderen</button>':''}</div></div>
       <p class="sub">Je profielfoto zien alleen mensen die je profiel mogen zien (bij een privé profiel: jij en je docenten). Anderen zien dan je avatar hieronder.</p></div>
-    <div class="fg"><label>Avatar</label><div class="avgrid">${opts.avatars.map(a=>`<button type="button" class="avbtn ${p.avatar.emoji===a?'on':''}" data-av="${E(a)}" aria-label="Avatar ${E(a)}">${E(a)}</button>`).join('')}</div>
-      <div class="swatches">${opts.colors.map(c=>`<button type="button" class="swatch ${p.avatar.color===c?'on':''}" data-col="${E(c)}" style="background:${E(c)}" aria-label="Kleur ${E(c)}"></button>`).join('')}</div></div>
+    <div class="fg"><label>Avatar</label><div class="avgrid">${opts.avatars.map(a=>{const lock=a.min>opts.level;return `<button type="button" class="avbtn ${p.avatar.emoji===a.e?'on':''} ${lock?'lockd':''}" data-av="${E(a.e)}" ${lock?'disabled':''} title="${lock?'Vanaf level '+a.min:''}" aria-label="Avatar ${E(a.e)}${lock?' (vanaf level '+a.min+')':''}">${lock?'🔒':E(a.e)}</button>`}).join('')}</div>
+      <div class="swatches">${opts.colors.map(c=>{const lock=c.min>opts.level;return `<button type="button" class="swatch ${p.avatar.color===c.c?'on':''} ${lock?'lockd':''}" data-col="${E(c.c)}" ${lock?'disabled':''} title="${lock?'Vanaf level '+c.min:''}" style="background:${E(c.c)}" aria-label="Kleur ${E(c.c)}${lock?' (vanaf level '+c.min+')':''}"></button>`}).join('')}</div>${me.role==='user'?'<p class="sub" style="margin-top:6px">🔒 Meer avatars en kleuren speel je vrij op het dashboard door te levelen.</p>':''}</div>
     <div class="fg"><label for="pnote">Notitie over jezelf <small class="sub">(<span id="ncount">${p.note.length}</span>/500)</small></label><textarea class="fc" id="pnote" rows="4" maxlength="500" placeholder="Bijv. waar je goed in bent, wat voor stage je zoekt…">${E(p.note)}</textarea></div>
     <div class="fg"><label>Interesses</label><div class="chips" id="pInt">${opts.interests.map(i=>`<button type="button" class="fbtn ${p.interests.includes(i)?'on':''}" data-i="${E(i)}" aria-pressed="${p.interests.includes(i)}">${E(i)}</button>`).join('')}</div></div>
     <div class="fg"><label>Links <small class="sub">(max. 5, bijv. GitHub of portfolio)</small></label><div id="plinks">${p.links.map(linkRow).join('')}</div><button class="sm" type="button" id="addLink">+ Link toevoegen</button></div>
@@ -144,6 +144,22 @@ async function renderShared(){
     ${cvs.length?`<div class="tblwrap"><table class="tbl"><thead><tr><th>Van</th><th>Klas</th><th>Bestand</th><th>Geüpload</th><th></th></tr></thead><tbody>${cvs.map(c=>`<tr><td><div class="phead">${Acct.avatarHtml(c.owner.avatar,32)}<b>${Acct.profileLink(c.owner.id,c.owner.name)}</b></div></td><td>${E(c.owner.className||'')}</td><td>${E(c.name)}</td><td>${E(Acct.fmtDT(c.ts))}</td><td><a class="sm pri" href="/api/files/${E(c.fileId)}">⬇ Download</a> <a class="sm" href="chat.html?with=${encodeURIComponent(c.owner.id)}">💬 Bericht</a></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Er heeft nog niemand een cv met je gedeeld.</p>'}</section>`;
 }
 
+/* blokkeerknop op een profielpagina */
+async function wireBlock(id,name){
+  const btn=$('pBlock');if(!btn)return;
+  try{
+    const {blocked}=await Acct.api('GET','/api/blocks');
+    const upd=()=>{const on=blocked.some(b=>b.id===id);btn.textContent=on?'✅ Deblokkeer':'🚫 Blokkeer';btn.dataset.on=on?'1':''};upd();
+    btn.onclick=async()=>{
+      try{
+        if(btn.dataset.on){await Acct.api('DELETE','/api/blocks/'+id);blocked.splice(blocked.findIndex(b=>b.id===id),1);Acct.toast('Blokkade opgeheven')}
+        else{if(!confirm('Weet je zeker dat je '+name+' wilt blokkeren? Jullie kunnen elkaar dan geen berichten meer sturen.'))return;await Acct.api('POST','/api/blocks',{userId:id});blocked.push({id});Acct.toast('Geblokkeerd')}
+        upd();
+      }catch(x){fail(x)}
+    };
+  }catch(e){}
+}
+
 /* ----- profiel van één persoon (via naam aanklikken) ----- */
 async function renderPerson(id){
   $('ptabs').innerHTML='<button type="button" class="sm" id="pBack">← Terug</button>';
@@ -152,7 +168,7 @@ async function renderPerson(id){
   try{res=await Acct.api('GET','/api/profiles/'+encodeURIComponent(id))}
   catch(e){
     if(e.status===403){
-      $('pview').innerHTML=`<section class="panel card"><h2>${E((e.data&&e.data.name)||'Profiel')}</h2><p>🔒 Dit profiel is privé.</p><div class="btnrow" style="max-width:260px"><a class="btn lnk" href="chat.html?with=${encodeURIComponent(id)}">💬 Bericht sturen</a></div></section>`;return;
+      $('pview').innerHTML=`<section class="panel card"><h2>${E((e.data&&e.data.name)||'Profiel')}</h2><p>🔒 Dit profiel is privé.</p><div class="acts"><a class="sm pri" href="chat.html?with=${encodeURIComponent(id)}">💬 Bericht sturen</a><button class="sm del" type="button" id="pBlock">🚫 Blokkeer</button></div></section>`;wireBlock(id,(e.data&&e.data.name)||'deze persoon');return;
     }
     $('pview').innerHTML='<section class="panel card"><p class="empty">Dit profiel bestaat niet (meer).</p></section>';return;
   }
@@ -162,15 +178,48 @@ async function renderPerson(id){
     <div><span>Laatste login</span><b>${E(Acct.fmtDT(i.lastLogin))}</b></div><div><span>Laatst actief</span><b>${E(Acct.ago(i.lastSeen))}</b></div>
     ${p.role==='user'?`<div><span>Sollicitaties</span><b>${i.apps} (gesprek: ${i.interview}, aanbod: ${i.offer})</b></div>`:''}
     <div><span>Account</span><b>${i.disabled?'uitgeschakeld':'actief'}</b></div></div>`:'';
-  $('pview').innerHTML=`<section class="panel card"><div class="phead">${Acct.avatarHtml(p.avatar,96)}<div><h2 style="margin:0">${E(p.name)}</h2>
-      <div class="sub">${roleName(p.role)}${p.className?' · klas '+E(p.className):''} · profiel ${p.visibility==='public'?'openbaar':'privé'}</div></div></div>
+  $('pview').innerHTML=`<section class="panel card"><div class="phead">${Acct.avatarHtml(p.avatar,96,p.frame?'gold':'')}<div><h2 style="margin:0">${E(p.name)}</h2>
+      <div class="sub">${roleName(p.role)}${p.className?' · klas '+E(p.className):''} · profiel ${p.visibility==='public'?'openbaar':'privé'}</div>${p.role==='user'?`<span class="tag">Level ${p.level} · ${E(p.levelName)}</span>`:''}</div></div>
     ${kv}
     <h3 class="sub" style="margin-top:14px">Interesses</h3><div class="chips">${tags(p.interests)}</div>
     ${p.note?`<h3 class="sub" style="margin-top:10px">Notitie</h3><p class="pnote">${E(p.note)}</p>`:''}
     ${p.links.length?`<h3 class="sub" style="margin-top:10px">Links</h3><ul class="plist">${p.links.map(l=>`<li><a href="${E(l.url)}" target="_blank" rel="noopener noreferrer">${E(l.title)}</a></li>`).join('')}</ul>`:''}
     ${p.photos.length?`<h3 class="sub" style="margin-top:10px">Foto’s</h3><div class="photos">${p.photos.map(f=>`<a href="/api/files/${E(f)}" target="_blank" rel="noopener"><img src="/api/files/${E(f)}" alt="Foto van ${E(p.name)}"></a>`).join('')}</div>`:''}
-    <div class="acts" style="margin-top:16px"><a class="sm pri" href="chat.html?with=${encodeURIComponent(p.id)}">💬 Bericht sturen</a>${i&&p.role==='user'?`<a class="sm" href="admin.html?user=${encodeURIComponent(p.id)}">📋 Sollicitaties bekijken</a>`:''}</div></section>`;
+    <div class="acts" style="margin-top:16px"><a class="sm pri" href="chat.html?with=${encodeURIComponent(p.id)}">💬 Bericht sturen</a><button class="sm del" type="button" id="pBlock" data-uid="${E(p.id)}">🚫 Blokkeer</button>${i&&p.role==='user'?`<a class="sm" href="admin.html?user=${encodeURIComponent(p.id)}">📋 Sollicitaties bekijken</a>`:''}</div></section>`;
+  wireBlock(id,p.name);
 }
+
+/* ----- geblokkeerd ----- */
+async function renderBlocked(){
+  const {blocked}=await Acct.api('GET','/api/blocks');
+  $('pview').innerHTML=`<section class="panel card"><h2>Geblokkeerde mensen</h2>
+    <p class="sub" style="margin-bottom:12px">Een geblokkeerde persoon kan je geen berichten sturen, en jij hem of haar ook niet zolang je blokkade bestaat. Je kunt iemand blokkeren in de chat of op het profiel. Docenten zien in het logboek dát je iemand blokkeert, niet waarom.</p>
+    ${blocked.length?`<div class="tblwrap"><table class="tbl"><tbody>${blocked.map(b=>`<tr><td><div class="phead">${Acct.avatarHtml(b.avatar,32)}<b>${Acct.profileLink(b.id,b.name)}</b></div></td><td>${roleName(b.role)}</td><td><button class="sm" data-unblock="${E(b.id)}">✅ Deblokkeer</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Je hebt niemand geblokkeerd.</p>'}</section>`;
+}
+$('pview').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-unblock]');if(!b)return;
+  try{await Acct.api('DELETE','/api/blocks/'+b.dataset.unblock);Acct.toast('Blokkade opgeheven');renderBlocked()}catch(x){fail(x)}
+});
+
+/* ----- privacy: mijn gegevens en account verwijderen ----- */
+function renderPrivacy(){
+  $('pview').innerHTML=`<div class="main"><section class="panel card"><h2>Mijn gegevens</h2>
+      <p>Je mag weten welke gegevens er van je zijn opgeslagen. Download ze als bestand (account, profiel, sollicitaties, berichten en logboek).</p>
+      <div class="btnrow"><a class="btn lnk" href="/api/me/export" download>⬇ Download mijn gegevens</a><a class="btn lnk alt" href="privacy.html">Privacyverklaring</a><a class="btn lnk alt" href="voorwaarden.html">Gebruiksregels</a></div></section>
+    <section class="panel card"><h2>Account verwijderen</h2>
+      <p>Hiermee verwijder je je account, sollicitaties, profiel, foto’s en cv definitief. Je berichten worden onleesbaar gemaakt. Dit kan niet ongedaan worden gemaakt.</p>
+      <form id="delForm" novalidate>
+        <div class="fg"><label for="delPw">Je wachtwoord</label><input class="fc" type="password" id="delPw" autocomplete="current-password"></div>
+        <div class="fg"><label for="delConf">Typ <b>VERWIJDER</b> om te bevestigen</label><input class="fc" id="delConf" autocomplete="off"></div>
+        <div class="err" id="delErr" role="alert"></div>
+        <button class="btn del" type="submit">Mijn account verwijderen</button></form></section></div>`;
+}
+$('pview').addEventListener('submit',async e=>{
+  if(e.target.id!=='delForm')return;e.preventDefault();
+  if(!confirm('Weet je het zeker? Je account wordt definitief verwijderd.'))return;
+  try{await Acct.api('POST','/api/me/delete',{password:$('delPw').value,confirm:$('delConf').value.trim()});location.href='login.html'}
+  catch(x){$('delErr').textContent=x.message}
+});
 
 /* ----- start ----- */
 Acct.wireHeader();

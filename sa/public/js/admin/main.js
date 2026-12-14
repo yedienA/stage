@@ -6,11 +6,12 @@ function setTab(t){
 }
 async function render(){
   try{
-    if(S.tab!=='new'&&S.tab!=='logs'||!S.users.length)await loadAll();
+    if(!['new','logs','settings'].includes(S.tab)||!S.users.length)await loadAll();
     renderSummary();
     if(S.tab==='users')S.detailId?await renderDetail():renderUsers();
     else if(S.tab==='classes')S.detailId?await renderDetail():renderClasses();
     else if(S.tab==='logs'){renderLogs();await searchLogs(true)}
+    else if(S.tab==='settings')await renderSettings();
     else renderNew();
   }catch(e){fail(e)}
 }

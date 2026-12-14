@@ -126,7 +126,8 @@ label{display:block;font-weight:600;font-size:.9rem;margin-bottom:3px}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
 .mailp{background:var(--panel);border:3px solid var(--line);box-shadow:6px 6px 0 var(--red);border-radius:6px;padding:18px;width:min(580px,100%);cursor:auto;display:grid;gap:10px}
 .mailp h2{font-size:1.7rem;color:var(--gold)}
-.mapbox{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:20px;align-items:start}
+
+.mapbox{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:24px;align-items:start}
 @media(max-width:800px){.mapbox{grid-template-columns:1fr}}
 .mapbox svg{width:100%;height:auto;display:block;background:var(--ink);border:3px solid var(--line);border-radius:6px}
 .land{fill:var(--panel2);stroke:var(--red);stroke-width:2;stroke-linejoin:round}
@@ -339,3 +340,66 @@ select.mini{border-radius:6px;font-weight:600}
 :root[data-skin="normal"] .lvl{background:var(--red);color:#fff}
 :root[data-skin="normal"] .classbtn .cnt,:root[data-skin="normal"] .nbadge{border:0}
 :root[data-skin="normal"] .confetti{display:none}
+
+/* ===== lettertypen, voettekst, toegankelijkheid, juridische pagina's ===== */
+/* Lettertypen worden niet meer van Google geladen (privacy). Staan Bangers/Barlow op de computer, dan worden ze gebruikt; anders Impact/Segoe UI. */
+@font-face{font-family:'Bangers';src:local('Bangers'),local('Bangers Regular');font-display:swap}
+@font-face{font-family:'Barlow';font-weight:400 700;src:local('Barlow'),local('Barlow Regular');font-display:swap}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--gold);color:#000;padding:8px 14px;border-radius:6px;font-weight:700;text-decoration:none;border:3px solid #000}
+.skip:focus{top:12px}
+.sitefooter{max-width:1240px;margin:34px auto 10px;text-align:center;color:var(--muted);font-size:.85rem}
+.sitefooter a{color:var(--muted);text-underline-offset:3px}
+.sitefooter a:hover{color:var(--gold)}
+.wrap.wide{max-width:860px}
+.legal h2{font-size:1.35rem;margin:20px 0 6px}
+.legal h2:first-child{margin-top:0}
+.legal p,.legal ul{max-width:75ch;margin-bottom:8px}
+.legal ul{margin-left:22px;display:grid;gap:6px}
+.legal a{color:var(--gold)}
+.legal code{background:var(--panel2);padding:1px 6px;border-radius:4px}
+.legal .fill{background:rgba(245,197,24,.18);padding:0 4px;border-radius:3px}
+.notice{border:3px solid var(--gold);border-radius:6px;padding:10px 14px;background:var(--panel2);margin-bottom:14px}
+.notice[hidden]{display:none}
+
+/* thema-editor in het docentenpaneel */
+.themegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.themecard{border:3px solid var(--line);border-radius:8px;background:var(--panel2);padding:12px 14px}
+.themeprev{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:8px 10px;border-radius:6px;background:var(--tr);color:#fff;border:2px solid #000}
+.themeprev .sw1,.themeprev .sw2{width:18px;height:18px;border-radius:50%;border:2px solid #000}
+.themeprev .sw1{background:var(--tr);filter:brightness(1.3)}.themeprev .sw2{background:var(--tg)}
+.colorin{padding:2px;height:38px;cursor:pointer}
+.legalform{max-width:640px}
+.avatar.gold{box-shadow:0 0 0 3px #f5c518,0 0 12px #f5c518;border-color:#000}
+.avbtn.lockd,.swatch.lockd{opacity:.4;cursor:not-allowed;filter:grayscale(.6)}
+.btn.del{background:var(--panel2);color:var(--text)}
+.btn.del:hover{background:var(--red);color:#fff}
+
+/* ===== stagekaart ===== */
+.mapbox svg{background:none;border:3px solid var(--line);border-radius:10px;overflow:hidden}
+.sea{fill:#0f2236}
+:root[data-theme="light"] .sea{fill:#cfe6fb}
+.seatxt{font:700 9px 'Barlow',sans-serif;letter-spacing:6px;fill:#5d7ea3;opacity:.7;text-anchor:middle}
+.land{fill:#262c3d;stroke:var(--red);stroke-width:1.6;stroke-linejoin:round}
+:root[data-theme="light"] .land{fill:#fffdf4}
+.land.isl{stroke-width:1.2}
+.lake{fill:#0f2236;stroke:var(--red);stroke-width:1;opacity:.95}
+:root[data-theme="light"] .lake{fill:#cfe6fb}
+.prov{font:700 7.5px 'Barlow',sans-serif;letter-spacing:1.4px;text-transform:uppercase;fill:var(--muted);opacity:.5;text-anchor:middle;pointer-events:none}
+.pin .hit{fill:transparent;stroke:none}
+.pin .dot{fill:#8a8f9e;stroke:#000;stroke-width:1.3;transition:r .15s}
+.pin.has .dot{fill:var(--red)}
+.pin:hover .dot{fill:var(--gold)}
+.pin.sel .dot,.pin:focus-visible .dot{stroke:var(--gold);stroke-width:3}
+.pin .cn{font:700 8.5px 'Barlow',sans-serif;fill:#fff;text-anchor:middle;pointer-events:none}
+.pin .lb{font:700 8.5px 'Barlow',sans-serif;fill:var(--text);paint-order:stroke;stroke:var(--ink);stroke-width:3px;pointer-events:none;opacity:0;transition:opacity .12s}
+.pin:hover .lb,.pin:focus-visible .lb,.pin.has .lb,.pin.sel .lb{opacity:1}
+.pin:hover,.pin.sel,.pin:focus-visible{outline:none}
+.maplegend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:.82rem;color:var(--muted)}
+.maplegend .ld{display:inline-block;width:12px;height:12px;border-radius:50%;background:#8a8f9e;border:2px solid #000;vertical-align:-1px;margin-right:4px}
+.maplegend .ld.has{background:var(--red)}
+.maplegend .ld.sel{background:#8a8f9e;border-color:var(--gold)}
+#mapSide{display:grid;gap:8px;align-content:start}
+#mapSide .btnrow{margin-top:6px}
+
+/* het hidden-attribuut moet altijd winnen van een display-regel */
+[hidden]{display:none!important}

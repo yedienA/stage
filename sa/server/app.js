@@ -7,10 +7,19 @@ const router = require('./router');
 const { getSession } = require('./auth');
 const { ensureFirstAdmin } = require('./users');
 
-['auth', 'data', 'admin', 'profile', 'chat', 'files'].forEach(m => require('./routes/' + m)(router));
+['auth', 'data', 'admin', 'settings', 'account', 'profile', 'chat', 'files'].forEach(m => require('./routes/' + m)(router));
 ensureFirstAdmin();
 require('./files').cleanupOrphans();
 setInterval(() => require('./files').cleanupOrphans(), 3600e3).unref();
+
+/* Bewaartermijnen (AVG): oude logregels en chatberichten worden automatisch verwijderd. */
+function retention() {
+  const { settings } = require('./settings'), { pruneLogs, chat, saveChat } = require('./store'), F = require('./files'), l = settings().legal;
+  pruneLogs(l.retentionLogsDays);
+  const lim = new Date(Date.now() - l.retentionChatDays * 864e5).toISOString(), old = chat.messages.filter(m => m.ts < lim);
+  if (old.length) { old.forEach(m => m.file && F.delFile(m.file)); chat.messages = chat.messages.filter(m => m.ts >= lim); saveChat(); }
+}
+retention(); setInterval(retention, 24 * 3600e3).unref();
 
 async function handleApi(req, res, url) {
   const found = router.match(req.method === 'HEAD' ? 'GET' : req.method, url.pathname);

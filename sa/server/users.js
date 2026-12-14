@@ -11,7 +11,8 @@ const classById = id => db.classes.find(c => c.id === id);
 const activeAdmins = () => db.users.filter(u => u.role === 'admin' && !u.disabled);
 function pub(u) {
   const c = u.classId && classById(u.classId);
-  return { id: u.id, username: u.username, name: u.name, role: u.role, mustChange: !!u.mustChange, classId: c ? c.id : null, className: c ? c.name : null };
+  const tv = (db.settings && db.settings.termsVersion) || 1;
+  return { id: u.id, username: u.username, name: u.name, role: u.role, mustChange: !!u.mustChange, classId: c ? c.id : null, className: c ? c.name : null, termsOk: !!(u.termsAccepted && u.termsAccepted.v >= tv) };
 }
 function addUser({ username, name, role, password, classId }) {
   const { salt, hash } = hashPw(password);

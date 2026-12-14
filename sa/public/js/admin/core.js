@@ -8,7 +8,8 @@ const ACT={login:'Ingelogd',login_failed:'Mislukte login',logout:'Uitgelogd',pas
   profile_update:'Profiel gewijzigd',profile_visibility:'Profiel zichtbaarheid',cv_upload:'Cv geüpload',cv_share:'Cv gedeeld',cv_unshare:'Cv-delen ingetrokken',cv_delete:'Cv verwijderd',
   class_create:'Klas aangemaakt',class_update:'Klas hernoemd',class_delete:'Klas verwijderd',class_assign:'In klas gezet',class_remove:'Uit klas gehaald',
   admin_view:'Docent bekeek gegevens',user_create:'Account aangemaakt',user_update:'Account gewijzigd',user_disable:'Account uitgeschakeld',user_enable:'Account geactiveerd',
-  user_reset_password:'Wachtwoord gereset',user_delete:'Account verwijderd',logs_export:'Logboek geëxporteerd'};
+  user_reset_password:'Wachtwoord gereset',user_delete:'Account verwijderd',logs_export:'Logboek geëxporteerd',
+  user_block:'Iemand geblokkeerd',user_unblock:'Blokkade opgeheven',terms_accept:'Akkoord met voorwaarden',data_export:'Eigen gegevens gedownload',theme_update:'Thema aangepast',settings_update:'Instellingen gewijzigd'};
 const S={users:[],classes:[],tab:'users',detailId:null,detailFrom:'users',focus:null};
 const toast=Acct.toast, fail=e=>toast(e.message||'Er ging iets mis');
 const nlDate=iso=>iso?new Date(iso).toLocaleDateString('nl-NL',{day:'numeric',month:'short',year:'numeric'}):'';
